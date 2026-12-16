@@ -15,15 +15,11 @@ canonical_document: true
 
 ## 1. 目的
 
-<!-- sec_id: sec_lgg_profile_001 -->
-
 本書は、ChatGPT が LocalGitLabGateway を利用して Managed GitLab を安全に操作するために必要な情報セットである ChatGPT Operation Profile を定義する。
 
 ChatGPT Operation Profile は、Public Gateway Service へ接続するための情報、および利用可能操作の制約を定義する。
 
 ## 2. 基本方針
-
-<!-- sec_id: sec_lgg_profile_002 -->
 
 - ChatGPT には必要最小限の情報のみ渡す
 - GitLab Personal Access Token を ChatGPT へ渡さない
@@ -33,8 +29,6 @@ ChatGPT Operation Profile は、Public Gateway Service へ接続するための�
 - ChatGPT が禁止操作を判断できる情報を含める
 
 ## 3. ChatGPT Operation Profile 構成
-
-<!-- sec_id: sec_lgg_profile_003 -->
 
 ```text
 ChatGPT
@@ -46,8 +40,6 @@ Public Gateway Service
 
 ## 4. 格納場所
 
-<!-- sec_id: sec_lgg_profile_004 -->
-
 ```text
 profiles/chatgpt/
 ├── operation_profile.template.md
@@ -55,8 +47,7 @@ profiles/chatgpt/
 ```
 
 ## 5. 含める情報
-
-<!-- sec_id: sec_lgg_profile_005 -->
+<!-- hldocs:sec_id=sec_bfa07f862b791f172f90218677608ddf -->
 
 ### 5.1 Public Gateway Service 接続情報
 
@@ -74,6 +65,7 @@ profiles/chatgpt/
 | auth_scheme | Bearer authentication |
 
 ### 5.3 利用可能 API
+<!-- hldocs:sec_id=sec_765bd9d0165c1a9ad86f551115cdd86f -->
 
 | API | 用途 |
 | --- | --- |
@@ -102,6 +94,7 @@ ChatGPT に許可する操作を定義する。
 ```
 
 ### 5.5 禁止操作
+<!-- hldocs:sec_id=sec_4d2a591372b2c543b72b8ef932f68f99 -->
 
 ChatGPT に禁止する操作を定義する。
 
@@ -156,10 +149,10 @@ allowed_paths:
 ```
 
 ## 6. 含めてはならない情報
-
-<!-- sec_id: sec_lgg_profile_006 -->
+<!-- hldocs:sec_id=sec_ef18ea54d69f24f3518128c800fa2f83 -->
 
 ### 6.1 GitLab Personal Access Token
+<!-- hldocs:sec_id=sec_82c3fd48fb58ccb0ccf13d561907ebff -->
 
 GitLab Personal Access Token を含めてはならない。
 
@@ -183,8 +176,6 @@ GitLab Personal Access Token を含めてはならない。
 - WireGuard private key
 
 ## 7. 形式
-
-<!-- sec_id: sec_lgg_profile_007 -->
 
 ### 7.1 テンプレート形式
 
@@ -217,8 +208,6 @@ Authorization: Bearer <API_KEY>
 
 ## 8. 運用ルール
 
-<!-- sec_id: sec_lgg_profile_008 -->
-
 ### 8.1 API Key ローテーション
 
 API Key は定期的に変更する。
@@ -236,8 +225,7 @@ ChatGPT からの全操作は Public Gateway Service の監査ログへ記録す
 API Key 漏洩時は即時 revoke 可能とする。
 
 ## 9. ChatGPT 側利用方針
-
-<!-- sec_id: sec_lgg_profile_009 -->
+<!-- hldocs:sec_id=sec_de270a9c3b205cc10d552bec74bce76e -->
 
 ChatGPT は以下を守る前提とする。
 
@@ -250,8 +238,6 @@ ChatGPT は以下を守る前提とする。
 
 ## 10. 初期テンプレート構成
 
-<!-- sec_id: sec_lgg_profile_010 -->
-
 ```text
 profiles/chatgpt/
 ├── operation_profile.template.md
@@ -259,8 +245,6 @@ profiles/chatgpt/
 ```
 
 ## 11. 将来拡張
-
-<!-- sec_id: sec_lgg_profile_011 -->
 
 将来的には以下を追加可能とする。
 
@@ -272,8 +256,6 @@ profiles/chatgpt/
 - maintenance mode
 
 ## 12. 決定事項
-
-<!-- sec_id: sec_lgg_profile_012 -->
 
 - ChatGPT は Public Gateway Service のみへ接続する
 - GitLab Personal Access Token を ChatGPT へ渡さない

@@ -15,15 +15,11 @@ canonical_document: true
 
 ## 1. 目的
 
-<!-- sec_id: sec_lgg_pg_api_001 -->
-
 本書は、ChatGPT から利用される Public Gateway Service の公開 API を定義する。
 
 Public Gateway Service は、ChatGPT からの要求を受け付け、Private Bridge Agent へ安全に転送する。
 
 ## 2. 基本方針
-
-<!-- sec_id: sec_lgg_pg_api_002 -->
 
 - ChatGPT は Public Gateway Service のみへ接続する
 - ChatGPT は Private Bridge Agent へ直接接続しない
@@ -34,8 +30,7 @@ Public Gateway Service は、ChatGPT からの要求を受け付け、Private Br
 - JSON API とする
 
 ## 3. エンドポイント一覧
-
-<!-- sec_id: sec_lgg_pg_api_003 -->
+<!-- hldocs:sec_id=sec_e17aefea31f22599474da88c61eab86f -->
 
 | Method | Path | 役割 |
 | --- | --- | --- |
@@ -53,8 +48,6 @@ Branch・File・Repository Treeのパスはrepository配下に統一する。旧
 
 ## 4. 共通仕様
 
-<!-- sec_id: sec_lgg_pg_api_004 -->
-
 ### 4.1 Content-Type
 
 ```text
@@ -62,6 +55,7 @@ application/json
 ```
 
 ### 4.2 認証
+<!-- hldocs:sec_id=sec_ed7dded193bc5eb10e007197e179efd2 -->
 
 HTTP Header に公開API用 API Key を指定する。内部API用API KeyおよびWSSトンネル専用資格情報とは分離する。
 
@@ -70,6 +64,7 @@ Authorization: Bearer <API_KEY>
 ```
 
 ### 4.3 request_id
+<!-- hldocs:sec_id=sec_6ad88c458938e86a0179a96743b68423 -->
 
 Public Gateway Service は要求ごとに `request_id` を発行し、内部APIへ同一IDを伝播する。正常・異常を問わず全レスポンスに同一の `request_id` を含める。
 
@@ -80,6 +75,7 @@ Public Gateway Service は要求ごとに `request_id` を発行し、内部API�
 ```
 
 ### 4.4 エラー応答
+<!-- hldocs:sec_id=sec_6caff375acf7531801a45ad0c112bf6c -->
 
 ```json
 {
@@ -92,8 +88,7 @@ Public Gateway Service は要求ごとに `request_id` を発行し、内部API�
 ```
 
 ## 5. Health API
-
-<!-- sec_id: sec_lgg_pg_api_005 -->
+<!-- hldocs:sec_id=sec_ca3f9a79913e2f06aae3903a94fad4c8 -->
 
 ### 5.1 Request
 
@@ -111,8 +106,7 @@ GET /health
 ```
 
 ## 6. Project List API
-
-<!-- sec_id: sec_lgg_pg_api_006 -->
+<!-- hldocs:sec_id=sec_06e0b6204e144bc356c4ea26e9246d28 -->
 
 ### 6.1 Request
 
@@ -136,8 +130,7 @@ GET /api/v1/projects
 ```
 
 ## 7. Branch List API
-
-<!-- sec_id: sec_lgg_pg_api_007 -->
+<!-- hldocs:sec_id=sec_7b8587f004d52dbc81ac716a9b22c3c1 -->
 
 ### 7.1 Request
 
@@ -161,8 +154,7 @@ GET /api/v1/projects/{project_id}/repository/branches
 コミットが存在しないリポジトリのBranch一覧はHTTP 200、branches=[]とする。
 
 ## 8. File Get API
-
-<!-- sec_id: sec_lgg_pg_api_008 -->
+<!-- hldocs:sec_id=sec_4e9036beeeb2760701cdadae0f0a246a -->
 
 ### 8.1 Request
 
@@ -187,8 +179,7 @@ refは任意とする。省略時は対象GitLabプロジェクトの実際の�
 refは取得に使用した参照を返す。省略時は実際に使用したデフォルトブランチ名を返す。commit_shaは実際に取得した内容に対応するコミットSHAを返す。branchフィールドは返さない。
 
 ## 9. File Create API
-
-<!-- sec_id: sec_lgg_pg_api_009 -->
+<!-- hldocs:sec_id=sec_f620a3f29d77c5d7b10a590307bf6517 -->
 
 ### 9.1 Request
 
@@ -214,8 +205,7 @@ POST /api/v1/projects/{project_id}/repository/files/{file_path}
 ```
 
 ## 10. File Update API
-
-<!-- sec_id: sec_lgg_pg_api_010 -->
+<!-- hldocs:sec_id=sec_d61f4982626a262bbdb1f40e41f7459a -->
 
 ### 10.1 Request
 
@@ -241,8 +231,7 @@ PUT /api/v1/projects/{project_id}/repository/files/{file_path}
 ```
 
 ## 11. Merge Request Create API
-
-<!-- sec_id: sec_lgg_pg_api_011 -->
+<!-- hldocs:sec_id=sec_6d0c625873d58995d2f136ce4c62dabb -->
 
 ### 11.1 Request
 
@@ -269,8 +258,7 @@ POST /api/v1/projects/{project_id}/merge-requests
 ```
 
 ## 12. Issue Create API
-
-<!-- sec_id: sec_lgg_pg_api_012 -->
+<!-- hldocs:sec_id=sec_10207ba68993cc01c9b4c8353ec28c62 -->
 
 ### 12.1 Request
 
@@ -296,8 +284,7 @@ POST /api/v1/projects/{project_id}/issues
 ```
 
 ## 13. 監査ログ
-
-<!-- sec_id: sec_lgg_pg_api_013 -->
+<!-- hldocs:sec_id=sec_f693a2fda373bc00273d47f6830452fa -->
 
 全 API 呼び出しについて、以下を記録する。
 
@@ -315,9 +302,8 @@ POST /api/v1/projects/{project_id}/issues
 
 ## 14. 制限事項
 
-<!-- sec_id: sec_lgg_pg_api_014 -->
-
 ### 14.1 初期禁止操作
+<!-- hldocs:sec_id=sec_5baee229ebee0d7b3352be4608ee8240 -->
 
 初期実装では以下を禁止する。
 
@@ -331,6 +317,7 @@ POST /api/v1/projects/{project_id}/issues
 - GitLab admin API
 
 ### 14.2 ファイルサイズ制限
+<!-- hldocs:sec_id=sec_5064e79e1206abde125104a73544eaaf -->
 
 初期実装ではファイルサイズ上限を設定する。
 
@@ -341,12 +328,12 @@ POST /api/v1/projects/{project_id}/issues
 ```
 
 ### 14.3 接続許可
+<!-- hldocs:sec_id=sec_70187943d6fe74ec072ee3bdaa5db10f -->
 
 LLM接続主体とGitLab接続先の組合せを管理者が明示的に許可した場合に限り接続を許可する。未知・未許可・遮断中の組合せは既定で拒否する。管理者は許可、遮断、解除および履歴確認が可能であり、遮断後も履歴を保持する。
 
 ## 15. HTTP Status Code
-
-<!-- sec_id: sec_lgg_pg_api_015 -->
+<!-- hldocs:sec_id=sec_06d45ffd2bd835a9268fc9960d208c50 -->
 
 | Status | 用途 |
 | --- | --- |
@@ -364,8 +351,7 @@ LLM接続主体とGitLab接続先の組合せを管理者が明示的に許可�
 トンネル未接続でもHealth APIはPublic Gatewayプロセスの稼働状態を示す。GitLab操作の実行可否とは区別する。
 
 ## 16. 決定事項
-
-<!-- sec_id: sec_lgg_pg_api_016 -->
+<!-- hldocs:sec_id=sec_cd855d56731e458cd08ce930a3a34d12 -->
 
 - ChatGPT からは Public Gateway Service のみへアクセスする
 - GitLab API は直接公開しない
@@ -376,6 +362,7 @@ LLM接続主体とGitLab接続先の組合せを管理者が明示的に許可�
 ## 17. Repository Tree API
 
 ### 17.1 Request
+<!-- hldocs:sec_id=sec_94a3427eaa6ec73155bbbf5f3dd39906 -->
 
 ```http
 GET /api/v1/projects/{project_id}/repository/tree?ref=main&path=docs&page=1&per_page=20
@@ -389,6 +376,7 @@ GET /api/v1/projects/{project_id}/repository/tree?ref=main&path=docs&page=1&per_
 | per_page | 任意 | 整数 | 20、1〜100 |
 
 ### 17.2 取得条件
+<!-- hldocs:sec_id=sec_7b3fcfc2ac0ed3dd1790b1b49ee2c49b -->
 
 - 指定したディレクトリの直下要素のみを取得する。再帰取得は行わない。
 - GitLabが返す順序とページングを維持する。独自の並べ替え、全要素の事前取得、ページング専用セッションまたはキャッシュは設けない。
@@ -399,6 +387,7 @@ GET /api/v1/projects/{project_id}/repository/tree?ref=main&path=docs&page=1&per_
 Public Gateway Serviceは内部APIで確定したページング情報を正規化応答として返却する。GitLabのページング情報欠落時はPrivate Bridge Agentが次ページを判定する。追加取得失敗を成功応答に変換しない。
 
 ### 17.3 Response
+<!-- hldocs:sec_id=sec_b7a586ed054da993d6caadf08b517339 -->
 
 | フィールド | 内容 |
 | --- | --- |
@@ -447,6 +436,7 @@ GitLabが返す未知のtype・modeもそのまま返却する。ファイル内
 ```
 
 ### 17.4 特例・エラー
+<!-- hldocs:sec_id=sec_b5034ad5d98dfe1396c79574d3ebbc09 -->
 
 - 存在するディレクトリに対する最終ページ超過はHTTP 200、entries=[]、has_next=false、next_page=nullとする。
 - pageが1未満、per_pageが1〜100の範囲外、または整数として不正な場合はHTTP 400とする。

@@ -15,15 +15,12 @@ canonical_document: true
 
 ## 1. 目的
 
-<!-- sec_id: sec_lgg_pb_api_001 -->
-
 本書は、Public Gateway Service から呼び出される Private Bridge Agent の内部 API を定義する。
 
 Private Bridge Agent は、Public Gateway Service から受け取った要求を Managed GitLab の REST API v4 へ変換し、実行結果を返却する。
 
 ## 2. 基本方針
-
-<!-- sec_id: sec_lgg_pb_api_002 -->
+<!-- hldocs:sec_id=sec_71bd15755b9a69279eb7bc2feec9aac8 -->
 
 - Private Bridge Agent は Private GitLab Host 上で動作する
 - Private Bridge Agent はファイアウォール内部からのみ到達可能とし、FW内から開始された認証済みReverse WebSocket（WSS）を経由する要求を受け付ける。外部に直接公開しない
@@ -34,8 +31,7 @@ Private Bridge Agent は、Public Gateway Service から受け取った要求を
 - 内部 API も JSON API とする
 
 ## 3. エンドポイント一覧
-
-<!-- sec_id: sec_lgg_pb_api_003 -->
+<!-- hldocs:sec_id=sec_499b7d0bd29ae254fef82e2503d6154c -->
 
 | Method | Path | 役割 |
 | --- | --- | --- |
@@ -53,8 +49,6 @@ Branch・File・Repository Treeのパスはrepository配下に統一する。旧
 
 ## 4. 共通仕様
 
-<!-- sec_id: sec_lgg_pb_api_004 -->
-
 ### 4.1 Content-Type
 
 ```text
@@ -62,6 +56,7 @@ application/json
 ```
 
 ### 4.2 内部認証
+<!-- hldocs:sec_id=sec_065fd354a0f67166b498cc92e6d17126 -->
 
 FW内のトンネルクライアントから Private Bridge Agent への要求には内部 API Key を使用する。公開API用API KeyおよびWSSトンネル専用資格情報とは分離する。
 
@@ -70,6 +65,7 @@ Authorization: Bearer <INTERNAL_API_KEY>
 ```
 
 ### 4.3 request_id
+<!-- hldocs:sec_id=sec_7693dec469307625500ff1dbf4b56599 -->
 
 Public Gateway Service から渡された `request_id` をそのまま使用する。
 
@@ -80,6 +76,7 @@ Public Gateway Service から渡された `request_id` をそのまま使用す�
 ```
 
 ### 4.4 共通エラー応答
+<!-- hldocs:sec_id=sec_6caff375acf7531801a45ad0c112bf6c -->
 
 ```json
 {
@@ -92,8 +89,7 @@ Public Gateway Service から渡された `request_id` をそのまま使用す�
 ```
 
 ## 5. Health API
-
-<!-- sec_id: sec_lgg_pb_api_005 -->
+<!-- hldocs:sec_id=sec_7af093fb83088e9e13d6e7a1616e88d4 -->
 
 ### 5.1 Request
 
@@ -111,8 +107,7 @@ GET /internal/health
 ```
 
 ## 6. Project List API
-
-<!-- sec_id: sec_lgg_pb_api_006 -->
+<!-- hldocs:sec_id=sec_cd373fcd0c4cb3583620cc8acda081e2 -->
 
 ### 6.1 Request
 
@@ -142,8 +137,7 @@ GET /api/v4/projects
 ```
 
 ## 7. Branch List API
-
-<!-- sec_id: sec_lgg_pb_api_007 -->
+<!-- hldocs:sec_id=sec_58b4880b5ae54ddae83dec5ebfea14e8 -->
 
 ### 7.1 Request
 
@@ -173,8 +167,7 @@ GET /api/v4/projects/{project_id}/repository/branches
 コミットが存在しないリポジトリのBranch一覧はHTTP 200、branches=[]とする。
 
 ## 8. File Get API
-
-<!-- sec_id: sec_lgg_pb_api_008 -->
+<!-- hldocs:sec_id=sec_a8d49ead352d2ac5df9ae6aa0d1de0dc -->
 
 ### 8.1 Request
 
@@ -185,6 +178,7 @@ GET /internal/api/v1/projects/{project_id}/repository/files/{file_path}?ref=main
 refは任意とする。省略時は対象GitLabプロジェクトの実際のデフォルトブランチを使用し、main等の固定値を使用しない。branch名、tag名、commit SHAを指定できる。存在しないref、対象ファイル、またはコミットのないリポジトリのFile取得はHTTP 404とする。同名branch・tagの解決はGitLabに委ね、Gateway独自の優先順位・同名判定用追加API呼び出しを設けない。
 
 ### 8.2 GitLab API Mapping
+<!-- hldocs:sec_id=sec_7b8005c9ddacaced4a019433055af27a -->
 
 ```http
 GET /api/v4/projects/{project_id}/repository/files/{file_path}?ref={commit_sha}
@@ -207,8 +201,7 @@ GitLab API の `file_path` は URL encode して送信する。refをGitLabで�
 refは取得に使用した参照を返す。省略時は実際に使用したデフォルトブランチ名を返す。commit_shaは実際に取得した内容に対応するコミットSHAを返す。branchフィールドは返さない。
 
 ## 9. File Create API
-
-<!-- sec_id: sec_lgg_pb_api_009 -->
+<!-- hldocs:sec_id=sec_c0335e4d4441c4cecd5639c700977fa9 -->
 
 ### 9.1 Request
 
@@ -241,8 +234,7 @@ POST /api/v4/projects/{project_id}/repository/files/{file_path}
 ```
 
 ## 10. File Update API
-
-<!-- sec_id: sec_lgg_pb_api_010 -->
+<!-- hldocs:sec_id=sec_4ec50ca99bb830bd80afd5f285027798 -->
 
 ### 10.1 Request
 
@@ -275,8 +267,7 @@ PUT /api/v4/projects/{project_id}/repository/files/{file_path}
 ```
 
 ## 11. Merge Request Create API
-
-<!-- sec_id: sec_lgg_pb_api_011 -->
+<!-- hldocs:sec_id=sec_feff4e26abde2f5bbfffba46e642ecd7 -->
 
 ### 11.1 Request
 
@@ -310,8 +301,7 @@ POST /api/v4/projects/{project_id}/merge_requests
 ```
 
 ## 12. Issue Create API
-
-<!-- sec_id: sec_lgg_pb_api_012 -->
+<!-- hldocs:sec_id=sec_497989f50699250fb3ea143615b9e693 -->
 
 ### 12.1 Request
 
@@ -345,15 +335,12 @@ POST /api/v4/projects/{project_id}/issues
 
 ## 13. GitLab 認証情報管理
 
-<!-- sec_id: sec_lgg_pb_api_013 -->
-
 Private Bridge Agent は、GitLab Personal Access Token を設定ファイルまたは環境変数から読み込む。
 
 Git 管理対象の設定例には、実トークンを含めない。
 
 ## 14. GitLab API 応答の正規化
-
-<!-- sec_id: sec_lgg_pb_api_014 -->
+<!-- hldocs:sec_id=sec_806e9a71c49a3f8d8b002bdc11cf52b5 -->
 
 Private Bridge Agent は、GitLab API の応答を Public Gateway Service 向けに正規化する。
 
@@ -365,8 +352,7 @@ Private Bridge Agent は、GitLab API の応答を Public Gateway Service 向け
 - ChatGPT が扱いやすい JSON 形式への変換
 
 ## 15. ログ
-
-<!-- sec_id: sec_lgg_pb_api_015 -->
+<!-- hldocs:sec_id=sec_77bdaa61f23e243ba9aa8774d56baed8 -->
 
 Private Bridge Agent は、以下をログへ記録する。
 
@@ -381,8 +367,7 @@ Private Bridge Agent は、以下をログへ記録する。
 GitLab Personal Access Token、ファイル内容、秘密情報はログに出力しない。JSON構造化ログは診断用途とし、要求・応答本文を保存しない。取得対象のコミットSHAを取得可能な場合は記録する。
 
 ## 16. HTTP Status Code
-
-<!-- sec_id: sec_lgg_pb_api_016 -->
+<!-- hldocs:sec_id=sec_f7014bdf7adca875943e96a8d624f7f9 -->
 
 | Status | 用途 |
 | --- | --- |
@@ -396,8 +381,7 @@ GitLab Personal Access Token、ファイル内容、秘密情報はログに出�
 | 502 | GitLab API 通信失敗 |
 
 ## 17. 決定事項
-
-<!-- sec_id: sec_lgg_pb_api_017 -->
+<!-- hldocs:sec_id=sec_7aaa03d812b8c71983fd2640dc48ad75 -->
 
 - Private Bridge Agent は内部 API のみ提供する
 - Private Bridge Agent は GitLab Personal Access Token を保持する
@@ -408,6 +392,7 @@ GitLab Personal Access Token、ファイル内容、秘密情報はログに出�
 ## 18. Repository Tree API
 
 ### 18.1 Request
+<!-- hldocs:sec_id=sec_05e0adbf9719f9f163a64b63c45dd954 -->
 
 ```http
 GET /internal/api/v1/projects/{project_id}/repository/tree?ref=main&path=docs&page=1&per_page=20
@@ -421,6 +406,7 @@ GET /internal/api/v1/projects/{project_id}/repository/tree?ref=main&path=docs&pa
 | per_page | 任意 | 整数 | 20、1〜100 |
 
 ### 18.2 GitLab API Mapping
+<!-- hldocs:sec_id=sec_2d7b8c8ea6414782c3fd312ddc75cee2 -->
 
 ```http
 GET /api/v4/projects/{project_id}/repository/tree?ref={commit_sha}&path={path}&page={page}&per_page={per_page}
@@ -433,6 +419,7 @@ GET /api/v4/projects/{project_id}/repository/tree?ref={commit_sha}&path={path}&p
 - シンボリックリンクの参照先、サブモジュール内部を自動取得しない。ファイル内容・サイズを得る目的の追加API呼び出しも行わない。
 
 ### 18.3 ページング情報の確定
+<!-- hldocs:sec_id=sec_901bbe7373087409a0b88d59224465f6 -->
 
 - GitLabのページング情報から次ページの有無を確定できる場合はその情報を利用する。
 - 確定できない場合、現在ページの取得件数がper_page未満なら次ページなしとする。
@@ -441,6 +428,7 @@ GET /api/v4/projects/{project_id}/repository/tree?ref={commit_sha}&path={path}&p
 - 判定目的の追加取得の要素を現在ページのentriesに含めず、キャッシュしない。
 
 ### 18.4 Response
+<!-- hldocs:sec_id=sec_964a1c575b6556c053ed1d6958e3e022 -->
 
 | フィールド | 内容 |
 | --- | --- |
@@ -489,6 +477,7 @@ GitLabが返す未知のtype・modeもそのまま返却する。ファイル内
 ```
 
 ### 18.5 特例・エラー
+<!-- hldocs:sec_id=sec_dfb3b18eee1f793b47688a91b7287ca0 -->
 
 - 存在するディレクトリに対する最終ページ超過はHTTP 200、entries=[]、has_next=false、next_page=nullとする。
 - pageが1未満、per_pageが1〜100の範囲外、または整数として不正な場合はHTTP 400とする。

@@ -79,6 +79,7 @@ profiles/chatgpt/
 | --- | --- |
 | Project List API | Project 一覧取得 |
 | Branch List API | Branch 一覧取得 |
+| Repository Tree API | 指定ディレクトリの直下要素一覧取得 |
 | File Get API | File 取得 |
 | File Create API | File 作成 |
 | File Update API | File 更新 |
@@ -244,6 +245,7 @@ ChatGPT は以下を守る前提とする。
 - 禁止操作を実行しない
 - allowlist 外操作を実行しない
 - API error を無視しない
+- Repository Treeの後続ページは返却されたcommit_shaをrefに指定し、同じpathとper_pageを維持する
 - Merge Request を優先し、直接 main 更新を避ける
 
 ## 10. 初期テンプレート構成

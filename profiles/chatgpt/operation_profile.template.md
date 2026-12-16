@@ -12,6 +12,7 @@ Authorization: Bearer <API_KEY>
 
 - Project List
 - Branch List
+- Repository Tree
 - File Get
 - File Create
 - File Update

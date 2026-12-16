@@ -26,7 +26,7 @@ Private Bridge Agent は、Public Gateway Service から受け取った要求を
 <!-- sec_id: sec_lgg_pb_api_002 -->
 
 - Private Bridge Agent は Private GitLab Host 上で動作する
-- Private Bridge Agent は WireGuard VPN 内からのみ到達可能とする
+- Private Bridge Agent はファイアウォール内部からのみ到達可能とし、FW内から開始された認証済みReverse WebSocket（WSS）を経由する要求を受け付ける。外部に直接公開しない
 - Private Bridge Agent は GitLab Personal Access Token を保持する
 - GitLab Personal Access Token は Public Gateway Service へ返却しない
 - Private Bridge Agent は GitLab REST API v4 を代理実行する
@@ -41,12 +41,15 @@ Private Bridge Agent は、Public Gateway Service から受け取った要求を
 | --- | --- | --- |
 | GET | `/internal/health` | 内部ヘルスチェック |
 | GET | `/internal/api/v1/projects` | Project 一覧取得 |
-| GET | `/internal/api/v1/projects/{project_id}/branches` | Branch 一覧取得 |
-| GET | `/internal/api/v1/projects/{project_id}/files/{file_path}` | File 取得 |
-| POST | `/internal/api/v1/projects/{project_id}/files/{file_path}` | File 作成 |
-| PUT | `/internal/api/v1/projects/{project_id}/files/{file_path}` | File 更新 |
+| GET | `/internal/api/v1/projects/{project_id}/repository/branches` | Branch 一覧取得 |
+| GET | `/internal/api/v1/projects/{project_id}/repository/tree` | Repository Tree 取得 |
+| GET | `/internal/api/v1/projects/{project_id}/repository/files/{file_path}` | File 取得 |
+| POST | `/internal/api/v1/projects/{project_id}/repository/files/{file_path}` | File 作成 |
+| PUT | `/internal/api/v1/projects/{project_id}/repository/files/{file_path}` | File 更新 |
 | POST | `/internal/api/v1/projects/{project_id}/merge-requests` | Merge Request 作成 |
 | POST | `/internal/api/v1/projects/{project_id}/issues` | Issue 作成 |
+
+Branch・File・Repository Treeのパスはrepository配下に統一する。旧パスを互換APIとして提供しない。
 
 ## 4. 共通仕様
 
@@ -60,7 +63,7 @@ application/json
 
 ### 4.2 内部認証
 
-Public Gateway Service から Private Bridge Agent への要求には内部 API Key を使用する。
+FW内のトンネルクライアントから Private Bridge Agent への要求には内部 API Key を使用する。公開API用API KeyおよびWSSトンネル専用資格情報とは分離する。
 
 ```text
 Authorization: Bearer <INTERNAL_API_KEY>
@@ -145,7 +148,7 @@ GET /api/v4/projects
 ### 7.1 Request
 
 ```http
-GET /internal/api/v1/projects/{project_id}/branches
+GET /internal/api/v1/projects/{project_id}/repository/branches
 ```
 
 ### 7.2 GitLab API Mapping
@@ -167,6 +170,8 @@ GET /api/v4/projects/{project_id}/repository/branches
 }
 ```
 
+コミットが存在しないリポジトリのBranch一覧はHTTP 200、branches=[]とする。
+
 ## 8. File Get API
 
 <!-- sec_id: sec_lgg_pb_api_008 -->
@@ -174,16 +179,18 @@ GET /api/v4/projects/{project_id}/repository/branches
 ### 8.1 Request
 
 ```http
-GET /internal/api/v1/projects/{project_id}/files/{file_path}?ref=main
+GET /internal/api/v1/projects/{project_id}/repository/files/{file_path}?ref=main
 ```
+
+refは任意とする。省略時は対象GitLabプロジェクトの実際のデフォルトブランチを使用し、main等の固定値を使用しない。branch名、tag名、commit SHAを指定できる。存在しないref、対象ファイル、またはコミットのないリポジトリのFile取得はHTTP 404とする。同名branch・tagの解決はGitLabに委ね、Gateway独自の優先順位・同名判定用追加API呼び出しを設けない。
 
 ### 8.2 GitLab API Mapping
 
 ```http
-GET /api/v4/projects/{project_id}/repository/files/{file_path}?ref=main
+GET /api/v4/projects/{project_id}/repository/files/{file_path}?ref={commit_sha}
 ```
 
-GitLab API の `file_path` は URL encode して送信する。
+GitLab API の `file_path` は URL encode して送信する。refをGitLabでコミットSHAに解決し、そのSHAを指定してファイルを取得する。取得対象と応答のcommit_shaは一致しなければならない。
 
 ### 8.3 Response
 
@@ -191,10 +198,13 @@ GitLab API の `file_path` は URL encode して送信する。
 {
   "request_id": "req_xxxxxxxx",
   "file_path": "README.md",
-  "branch": "main",
+  "ref": "main",
+  "commit_sha": "0123456789abcdef0123456789abcdef01234567",
   "content": "file content"
 }
 ```
+
+refは取得に使用した参照を返す。省略時は実際に使用したデフォルトブランチ名を返す。commit_shaは実際に取得した内容に対応するコミットSHAを返す。branchフィールドは返さない。
 
 ## 9. File Create API
 
@@ -203,7 +213,7 @@ GitLab API の `file_path` は URL encode して送信する。
 ### 9.1 Request
 
 ```http
-POST /internal/api/v1/projects/{project_id}/files/{file_path}
+POST /internal/api/v1/projects/{project_id}/repository/files/{file_path}
 ```
 
 ```json
@@ -237,7 +247,7 @@ POST /api/v4/projects/{project_id}/repository/files/{file_path}
 ### 10.1 Request
 
 ```http
-PUT /internal/api/v1/projects/{project_id}/files/{file_path}
+PUT /internal/api/v1/projects/{project_id}/repository/files/{file_path}
 ```
 
 ```json
@@ -368,7 +378,7 @@ Private Bridge Agent は、以下をログへ記録する。
 - GitLab API endpoint
 - execution_result
 
-GitLab Personal Access Token、ファイル内容、秘密情報はログに出力しない。
+GitLab Personal Access Token、ファイル内容、秘密情報はログに出力しない。JSON構造化ログは診断用途とし、要求・応答本文を保存しない。取得対象のコミットSHAを取得可能な場合は記録する。
 
 ## 16. HTTP Status Code
 
@@ -394,6 +404,97 @@ GitLab Personal Access Token、ファイル内容、秘密情報はログに出�
 - Public Gateway Service へ GitLab Personal Access Token を返却しない
 - Public Gateway Service から渡された request_id を維持する
 - GitLab API の詳細応答は必要最小限へ正規化する
+
+## 18. Repository Tree API
+
+### 18.1 Request
+
+```http
+GET /internal/api/v1/projects/{project_id}/repository/tree?ref=main&path=docs&page=1&per_page=20
+```
+
+| パラメータ | 必須 | 型 | 既定値・制約 |
+| --- | --- | --- | --- |
+| ref | 任意 | 文字列 | 省略時は対象プロジェクトの実際のデフォルトブランチ。branch名、tag名、commit SHAを指定できる |
+| path | 任意 | 文字列 | 省略または空文字はルート。リポジトリ内のディレクトリを指定する |
+| page | 任意 | 整数 | 1、1以上 |
+| per_page | 任意 | 整数 | 20、1〜100 |
+
+### 18.2 GitLab API Mapping
+
+```http
+GET /api/v4/projects/{project_id}/repository/tree?ref={commit_sha}&path={path}&page={page}&per_page={per_page}
+```
+
+- 指定したディレクトリの直下要素のみを取得する。再帰取得は行わない。
+- GitLabが返す順序とページングを維持する。独自の並べ替え、全要素の事前取得、ページング専用セッションまたはキャッシュは設けない。
+- refをGitLabによってコミットSHAに解決し、解決後のSHAでTreeを取得する。同名branch・tagの解決はGitLabに委ね、Gateway独自の優先順位または同名判定用の追加API呼び出しを設けない。
+- 後続ページは取得側が返却済みcommit_shaをrefに指定し、同じpathとper_pageを維持する。SHAを指定しない場合のページ間整合性は保証しない。
+- シンボリックリンクの参照先、サブモジュール内部を自動取得しない。ファイル内容・サイズを得る目的の追加API呼び出しも行わない。
+
+### 18.3 ページング情報の確定
+
+- GitLabのページング情報から次ページの有無を確定できる場合はその情報を利用する。
+- 確定できない場合、現在ページの取得件数がper_page未満なら次ページなしとする。
+- 現在ページの取得件数がper_pageと同数であり、ページング情報から次ページの有無を確定できない場合、同一commit SHA、path、per_pageでpageを1増加させて追加取得し、空なら次ページなし、要素があれば次ページありとする。この判定目的の追加取得は最大1回とする。
+- 判定目的の追加取得が失敗した場合はエラー応答とし、次ページなしとみなして成功応答を返してはならない。
+- 判定目的の追加取得の要素を現在ページのentriesに含めず、キャッシュしない。
+
+### 18.4 Response
+
+| フィールド | 内容 |
+| --- | --- |
+| request_id | 要求識別子 |
+| project_id | 対象プロジェクトの識別子 |
+| commit_sha | 解決済みコミットSHA（文字列）。コミットなしの特例のみnull |
+| path | 取得対象ディレクトリ。ルートは空文字 |
+| page | 取得したページ番号（整数） |
+| per_page | 指定された1ページ当たりの上限（整数） |
+| has_next | 次ページの有無（真偽値） |
+| next_page | 次ページが存在するときはpage + 1（整数）、存在しないときはnull |
+| entries | 直下要素の配列 |
+
+各entries要素は以下の5項目を持ち、GitLabの値を変換せず保持する。
+
+| フィールド | 内容 |
+| --- | --- |
+| id | GitLabが返すオブジェクト識別子（文字列） |
+| name | 要素名（文字列） |
+| path | リポジトリ内での要素のパス（文字列） |
+| type | GitLabが返す種別（文字列） |
+| mode | GitLabが返すモード（文字列） |
+
+GitLabが返す未知のtype・modeもそのまま返却する。ファイル内容、ファイルサイズは応答に含めない。
+
+```json
+{
+  "request_id": "req_xxxxxxxx",
+  "project_id": 1,
+  "commit_sha": "0123456789abcdef0123456789abcdef01234567",
+  "path": "docs",
+  "page": 1,
+  "per_page": 20,
+  "has_next": false,
+  "next_page": null,
+  "entries": [
+    {
+      "id": "abcdef0123456789abcdef0123456789abcdef01",
+      "name": "README.md",
+      "path": "docs/README.md",
+      "type": "blob",
+      "mode": "100644"
+    }
+  ]
+}
+```
+
+### 18.5 特例・エラー
+
+- 存在するディレクトリに対する最終ページ超過はHTTP 200、entries=[]、has_next=false、next_page=nullとする。
+- pageが1未満、per_pageが1〜100の範囲外、または整数として不正な場合はHTTP 400とする。
+- 存在しないref・commit SHA・ディレクトリはHTTP 404とする。ファイルをディレクトリとして指定した場合もHTTP 404とする。
+- コミットが存在しないリポジトリに対し、ref省略かつルート指定で、他の入力条件が有効な場合はHTTP 200、commit_sha=null、entries=[]、has_next=false、next_page=nullとする。明示した存在しないrefまたはディレクトリに対する要求はHTTP 404とする。
+
 
 ---
 

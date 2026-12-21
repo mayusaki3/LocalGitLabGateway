@@ -223,10 +223,13 @@ class PrivateFileBranchTests(TestCase):
 
     # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_7b8005c9ddacaced4a019433055af27a
     # @hldocs.label FILE-PB-UT-SPEC-006
+    # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_a8d49ead352d2ac5df9ae6aa0d1de0dc
+    # @hldocs.label UT-PB-MAP-003
     def test_file_006_encoded_nested_unicode_path(self):
         """Slashes and non-ASCII characters are percent-encoded as one GitLab path segment."""
-        response = self.file(NESTED_FILE, ref=S)
-        self.file_success(response, NESTED_FILE, S, S, NESTED_CONTENT)
+        response = self.file(NESTED_FILE, ref="branch")
+        self.file_success(response, NESTED_FILE, "branch", S, NESTED_CONTENT)
+        self.assertIn(("branch", S), self.gitlab.resolutions)
 
     # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_0aedf2c9fcac78a0d6b158573762a7e8
     # @hldocs.label BRANCH-PB-UT-SPEC-001
@@ -291,6 +294,8 @@ class PublicFileBranchTests(TestCase):
 
     # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_b9317928a911eb185c1852cf2f3213b9
     # @hldocs.label FILE-PG-UT-SPEC-001
+    # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_4e9036beeeb2760701cdadae0f0a246a
+    # @hldocs.label UT-PG-API-004
     def test_file_001_relay_success_and_not_found(self):
         """Omitted/explicit ref results and a canonical 404 are relayed unchanged."""
         file_path = "docs/README.md"
@@ -315,8 +320,13 @@ class PublicFileBranchTests(TestCase):
 
     # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_14bb125de18caa529c002efad1558d10
     # @hldocs.label BRANCH-PG-UT-SPEC-001
+    # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_7b8587f004d52dbc81ac716a9b22c3c1
+    # @hldocs.label UT-PG-API-003
     def test_branch_001_relay_empty_list(self):
-        """A successful empty branch list is forwarded rather than treated as missing."""
-        self.reply = {"branches": []}
-        response = self.client.get(PG_REPOSITORY + "/branches")
-        self.forwarded(response, PB_REPOSITORY + "/branches", {})
+        """Forward both populated and successful empty branch lists."""
+        for branches in ([{"name": "develop"}], []):
+            with self.subTest(branches=branches):
+                self.calls.clear()
+                self.reply = {"branches": branches}
+                response = self.client.get(PG_REPOSITORY + "/branches")
+                self.forwarded(response, PB_REPOSITORY + "/branches", {})

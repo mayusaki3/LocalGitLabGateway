@@ -92,6 +92,7 @@ class AuthRequestIdTests(TestCase):
         """Check the normalized project-list response and its assigned ID."""
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
+        self.assertIsInstance(body["projects"], list)
         self.assertEqual([project["id"] for project in body["projects"]], [17])
         self.assertIsInstance(body["request_id"], str)
         self.assertTrue(body["request_id"].startswith("req_"))
@@ -147,9 +148,16 @@ class AuthRequestIdTests(TestCase):
 
     # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_ed7dded193bc5eb10e007197e179efd2
     # @hldocs.label UT-PG-AUTH-001
+    # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_06e0b6204e144bc356c4ea26e9246d28
+    # @hldocs.label UT-PG-API-002
+    # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_0fca13384a21e4d6e68a31d1defcf4e8
+    # @hldocs.label UT-PG-RESP-001
+    # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_cd855d56731e458cd08ce930a3a34d12
+    # @hldocs.label UT-PG-RESP-002
     def test_ut_pg_auth_001_public_key_present(self):
         """Accept a configured public API Key."""
-        self.assert_public_success(self.bearer(PUBLIC_KEY))
+        response = self.assert_public_success(self.bearer(PUBLIC_KEY))
+        self.assertNotIn("private_bridge", response.json())
 
     # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_06d45ffd2bd835a9268fc9960d208c50
     # @hldocs.label UT-PG-AUTH-002
@@ -183,6 +191,10 @@ class AuthRequestIdTests(TestCase):
 
     # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_065fd354a0f67166b498cc92e6d17126
     # @hldocs.label UT-PB-AUTH-001
+    # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_cd373fcd0c4cb3583620cc8acda081e2
+    # @hldocs.label UT-PB-MAP-001
+    # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_571751ea562dfba1f869a480d2bf9ec4
+    # @hldocs.label UT-PB-RESP-001
     def test_ut_pb_auth_001_private_key_present(self):
         """Accept a configured internal API Key."""
         self.assert_private_success(self.bearer(INTERNAL_KEY))

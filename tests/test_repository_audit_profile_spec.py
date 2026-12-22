@@ -159,6 +159,10 @@ class AuditDiagnosticTests(IsolatedAsyncioTestCase):
 
     # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_c2319974f27b401e751a9664931327d2
     # @hldocs.label AUDIT-UT-SPEC-002
+    # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_77bdaa61f23e243ba9aa8774d56baed8
+    # @hldocs.label UT-PB-SEC-002
+    # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_ee0805808c32d30b5d646db53746810a
+    # @hldocs.label UT-PB-SEC-003
     async def test_audit_002_diagnostic_json_without_bodies(self):
         """Verify actual normal/error traffic, JSON diagnostics, ID correlation and no leaks."""
         secrets = (PUBLIC_KEY, INTERNAL_KEY, PAT, self.public_app.state.tunnel_token)

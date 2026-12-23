@@ -149,6 +149,8 @@ class RouteAccessTests(TestCase):
 
     # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_dcbffda495eb3c0dc2c958013279a8cc
     # @hldocs.label ACCESS-UT-SPEC-001
+    # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_8f835edd0b5897a61250e8593458bb99
+    # @hldocs.label UT-TUN-006
     def test_access_001_credential_separation(self):
         """Only the credential for each of the three authenticated entrances is accepted."""
         entrances = (

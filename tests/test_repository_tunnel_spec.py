@@ -254,6 +254,8 @@ class TunnelContractTests(IsolatedAsyncioTestCase):
 
     # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_5e5df4d48087eb4cb8ec5b8ca267a3d5
     # @hldocs.label TUNNEL-UT-SPEC-002
+    # @hldocs.ref doc-20261013-110000Z-LGG-API-TEST#sec_d4cafa75711eb50761163f566bacfa44
+    # @hldocs.label UT-TUN-007
     async def test_tunnel_002_exclusive_connection_and_correlation(self):
         """Reject a second connection, duplicate IDs and mismatches; correlate out of order."""
         from pydantic import ValidationError
@@ -283,10 +285,16 @@ class TunnelContractTests(IsolatedAsyncioTestCase):
             self.assertFalse(a.done())
             self.assertFalse(b.done())
             await first.send(json.dumps(response_frame("req_b", "B")))
-            self.assertEqual((await asyncio.wait_for(b, 2)).body["projects"], [{"name": "B"}])
+            response_b = await asyncio.wait_for(b, 2)
+            self.assertEqual(response_b.request_id, "req_b")
+            self.assertEqual(response_b.body["request_id"], "req_b")
+            self.assertEqual(response_b.body["projects"], [{"name": "B"}])
             self.assertFalse(a.done())
             await first.send(json.dumps(response_frame("req_a", "A")))
-            self.assertEqual((await asyncio.wait_for(a, 2)).body["projects"], [{"name": "A"}])
+            response_a = await asyncio.wait_for(a, 2)
+            self.assertEqual(response_a.request_id, "req_a")
+            self.assertEqual(response_a.body["request_id"], "req_a")
+            self.assertEqual(response_a.body["projects"], [{"name": "A"}])
             self.assertFalse(self.relay.resolve(response_frame("req_a", "late")))
             self.assertEqual(self.relay.pending, {})
         self.assertFalse(self.relay.connected)
